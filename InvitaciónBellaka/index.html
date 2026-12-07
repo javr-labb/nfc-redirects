@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#11100f">
-  <meta name="description" content="Ponche, karaoke y tacos de canasta. Una noche para cerrar el año como se debe. 11 de diciembre.">
-  <title>Posada Bellaka — 11 DIC</title>
+  <meta name="description" content="Ponche, karaoke y tacos de canasta. Una noche para cerrar el año como se debe. 16 de diciembre.">
+  <title>Posada Bellaka — 16 DIC</title>
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Posada Bellaka — 11 DIC">
+  <meta property="og:title" content="Posada Bellaka — 16 DIC">
   <meta property="og:description" content="Navidad pero bellaka. Ponche, karaoke y tacos de canasta. Una noche para cerrar el año como se debe.">
   <meta property="og:locale" content="es_MX">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ef3d32'/%3E%3C/svg%3E">
@@ -117,8 +117,8 @@
         <h1>Navidad <span>pero</span><span class="outline">bellaka.</span></h1>
         <p class="intro">Se viene la noche para cerrar el año como se debe. Luces, flow, música y toda la actitud. Tú trae las ganas; nosotros ponemos el mood.</p>
         <div class="date-lockup">
-          <div class="date-num">11</div>
-          <div class="date-meta"><b>Viernes · Diciembre</b>2026 / Aparta la fecha</div>
+          <div class="date-num">16</div>
+          <div class="date-meta"><b>Miércoles · Diciembre</b>2026 / Aparta la fecha</div>
         </div>
         <a class="cta" href="#confirmar">Quiero estar ahí <span class="arrow">↗</span></a>
       </div>
@@ -141,7 +141,7 @@
       <div>
         <p class="detail-copy">Una noche para juntarnos, brindar, bailar y hacer que diciembre valga la pena. Va a haber ponche, karaoke y tacos de canasta. Bloquea la fecha y confirma que vas.</p>
         <div class="info-list">
-          <div class="info-row"><span>Fecha</span><strong>11 de diciembre de 2026</strong></div>
+          <div class="info-row"><span>Fecha</span><strong>16 de diciembre de 2026</strong></div>
           <div class="info-row"><span>Ubicación</span><strong><a class="location" href="https://maps.app.goo.gl/4WUCj3M4roFc36VS8?g_st=ic" target="_blank" rel="noopener">Ver en Google Maps ↗</a></strong></div>
           <div class="info-row"><span>Va a haber</span><strong>Ponche · Karaoke · Tacos de canasta</strong></div>
           <div class="info-row"><span>Dress code</span><strong>Tu mejor flow navideño</strong></div>
@@ -165,10 +165,10 @@
       <div class="section-tag">02 / Confirma tu asistencia</div>
       <h2>¿Te<br><span>apuntas?</span></h2>
       <p>Hazlo oficial. Mándanos un WhatsApp con un solo toque para confirmar que estás dentro. Te esperan ponche, karaoke y tacos de canasta.</p>
-      <div class="cta-row"><a class="cta" id="whatsapp" href="https://wa.me/525548575743?text=%C2%A1Estoy%20dentro%20para%20la%20Posada%20Bellaka%20del%2011%20de%20diciembre!" target="_blank" rel="noopener">Confirmar por WhatsApp <span class="arrow">↗</span></a>
+      <div class="cta-row"><a class="cta" id="whatsapp" href="https://wa.me/525548575743?text=%C2%A1Estoy%20dentro%20para%20la%20Posada%20Bellaka%20del%2016%20de%20diciembre!" target="_blank" rel="noopener">Confirmar por WhatsApp <span class="arrow">↗</span></a>
       <a class="cta ghost" href="https://maps.app.goo.gl/4WUCj3M4roFc36VS8?g_st=ic" target="_blank" rel="noopener">Cómo llegar <span class="arrow">↗</span></a>
       <button class="cta ghost" id="share" type="button">Pásalo a la banda <span class="arrow">↗</span></button></div>
-      <div class="fineprint">11 DIC 2026 · LA POSADA BELLAKA · PONCHE · KARAOKE · TACOS DE CANASTA</div>
+      <div class="fineprint">16 DIC 2026 · LA POSADA BELLAKA · PONCHE · KARAOKE · TACOS DE CANASTA</div>
     </section>
   
     <section class="game-section reveal" id="mini-juego">
@@ -202,8 +202,8 @@
   </main>
 
   <script>
-    // Cuenta regresiva al 11 de diciembre de 2026, 20:00 h (hora local).
-    const target = new Date(2026, 11, 11, 20, 0, 0).getTime();
+    // Cuenta regresiva al 16 de diciembre de 2026, 20:00 h (hora local).
+    const target = new Date(2026, 11, 16, 20, 0, 0).getTime();
     const pad = n => String(n).padStart(2, '0');
     function tick(){
       let diff = Math.max(0, target - Date.now());
@@ -225,7 +225,7 @@
     const shareBtn = document.getElementById('share');
     shareBtn.addEventListener('click', async () => {
       try{
-        if(navigator.share) await navigator.share({title:'Posada Bellaka — 11 DIC', text:'Navidad pero bellaka. 11 de diciembre. ¿Te apuntas?', url:location.href});
+        if(navigator.share) await navigator.share({title:'Posada Bellaka — 16 DIC', text:'Navidad pero bellaka. 16 de diciembre. ¿Te apuntas?', url:location.href});
         else { await navigator.clipboard.writeText(location.href); shareBtn.firstChild.textContent = '¡Link copiado! '; }
       }catch(e){}
     });
