@@ -1,0 +1,106 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Christmas Exchange 2026</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1B4939,#102D25 70%);color:#F8F4E9;font:16px/1.4 -apple-system,Segoe UI,sans-serif}
+h1,h2,h3{font-family:Didot,Georgia,serif;font-weight:400;margin:.3em 0}h1{font-size:clamp(28px,5vw,54px);color:#D8B66A}
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:16px}canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
+.p{background:#ffffff12;border:1px solid #D8B66A55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:14px;margin:12px 0;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid #D8B66A;padding:9px 12px;background:#102D25;color:#F8F4E9;margin:3px}
+button{cursor:pointer;touch-action:manipulation;transition:transform .15s}button:active{transform:scale(.94)}.r{background:#B52D32}textarea{width:100%;min-height:110px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.c{text-align:center;margin:0}.c:hover{box-shadow:0 0 22px #D8B66A88}
+img{width:64px;height:64px;object-fit:cover;border-radius:50%}.big{font:clamp(34px,7vw,88px) Didot,Georgia,serif;text-align:center;color:#D8B66A}
+.lights{text-align:center;letter-spacing:14px;animation:tw 1.4s infinite alternate;color:#D8B66A}@keyframes tw{to{color:#B52D32}}
+.tv{font-size:24px}.tv .adm{display:none}label{display:inline-block;margin:4px}input[type=number]{width:80px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><canvas id="fx"></canvas><main id="app"></main><script>
+const K='xmas26',RN={1:'Elegir o robar',2:'Robos navideños',3:'Retos navideños'},PW={shield:'Escudo navideño',steal:'Robo sorpresa',star:'Estrella de la suerte',fate:'Destino navideño',cancel:'Cancelar robo',retry:'Segundo intento'};
+const RETOS=`Canta un villancico
+Imita a Santa Claus
+Cuenta una anécdota navideña
+Haz reír a alguien
+Baila diez segundos
+Imita con cariño a un familiar
+Di tres cosas que agradeces
+Haz un brindis improvisado
+Tararea un villancico para que lo adivinen
+Haz una pose para una foto
+Di tres películas navideñas
+Cuenta cuál ha sido tu mejor regalo
+Declárale tu amor a tu bolsa de dulces
+Di un trabalenguas
+Di tres propósitos para el próximo año
+Describe tu platillo navideño favorito sin nombrarlo
+Desea algo bonito a la persona de tu derecha
+Haz sonar como campanas a toda la mesa`;
+const base=()=>({c:{name:'The Christmas Exchange 2026',date:'2026-12-24',min:40,gifts:18,max1:2,max:3,opps:1,back:false,swap:true,shield:true,uses:1,rounds:'123',snow:true,sound:true,anim:true},P:Array.from({length:18},(_,i)=>({id:i+1,n:'Familiar '+(i+1),st:0,d:0})),G:[],ph:-1,done:[],cur:null,ban:null,deck:[],card:null,retos:RETOS,used:{},log:[],win:{},pause:false,msg:'',nid:19,last:null});
+let S=base(),F={},U=[],tv=false,spin=0;
+try{S=JSON.parse(localStorage[K])||S;F=JSON.parse(localStorage[K+'f']||'{}')}catch(e){}
+const $=i=>document.getElementById(i),E=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),P=id=>S.P.find(p=>p.id==id),G=n=>S.G.find(g=>g.n==n),own=id=>S.G.find(g=>g.o==id),R=()=>+S.c.rounds[S.ph]||0;
+function save(){try{localStorage[K]=JSON.stringify(S);localStorage[K+'f']=JSON.stringify(F)}catch(e){alert('No se pudo guardar (fotos muy pesadas o almacenamiento bloqueado). Exporta la partida.')}}
+function act(fn){const b=JSON.stringify(S);if(fn()===false){S=JSON.parse(b)}else{U.push(b);if(U.length>60)U.shift();save()}draw()}
+const log=t=>{S.log.unshift(t);S.msg=t};
+let ac;function beep(f,d=.15,w=0){if(!S.c.sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext);const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function music(){'EEE EEE EGCDE'.split('').forEach((n,i)=>n!=' '&&beep({C:262,D:294,E:330,G:392}[n],.3,i*.3))}
+// reglas
+const free=()=>S.G.filter(g=>!g.o);
+function can(g,who){const lim=R()==1?g.r1<S.c.max1:true;return g.o&&g.o!=who&&!g.sh&&lim&&g.r<S.c.max&&!(S.ban&&S.ban.who==who&&(S.ban.g==g.n||S.ban.from==g.o))&&(R()!=2||P(who).st<S.c.opps)}
+function moved(g,to){g.o=to;g.r++;if(R()==1)g.r1++;g.h.push(P(to).n)}
+function end(){if(S.cur&&!S.done.includes(S.cur))S.done.push(S.cur);S.cur=null;S.card=null;S.ban=null}
+function take(n){act(()=>{const g=G(n),me=S.cur;if(!me||S.pause||R()>2)return false;
+if(!g.o){if(R()!=1||own(me))return false;g.o=me;g.h.push(P(me).n);log(`${P(me).n} abre la bolsa ${n}`);S.last=null;end();beep(660,.5);boom(30);return}
+if(!can(g,me))return false;const v=g.o,mine=own(me);
+if(R()==1){if(mine)return false}else{if(mine&&(!S.c.swap||mine.r>=S.c.max||mine.sh))return false}
+S.last=JSON.stringify([S.G,S.P,S.cur,S.done,S.ban]);moved(g,me);if(mine)moved(mine,v);P(me).st++;log(`${P(me).n} le roba la bolsa ${n} a ${P(v).n}`);beep(220,.4);
+const ban=S.c.back?null:{who:v,g:n,from:me};
+if(R()==1){S.done.includes(me)||S.done.push(me);S.cur=v;S.done=S.done.filter(x=>x!=v);S.ban=ban}else{end();S.ban=ban}})}
+function swap(a,b){const x=G(a),y=G(b);if(!x||!y||x==y||!x.o||!y.o||x.sh||y.sh||x.r>=S.c.max||y.r>=S.c.max)return false;S.last=JSON.stringify([S.G,S.P,S.cur,S.done,S.ban]);const o=x.o;moved(x,y.o);moved(y,o);log(`Intercambio: bolsa ${a} por bolsa ${b}`)}
+// flujo
+function start(){if(S.P.length<2)return alert('Registra al menos 2 participantes');if(S.c.gifts<S.P.length&&!confirm(`Hay ${S.c.gifts} bolsas para ${S.P.length} personas: algunas quedarán sin bolsa. Cancela para cambiar la cantidad.`))return;act(()=>{S.G=Array.from({length:+S.c.gifts},(_,i)=>({n:i+1,o:null,r:0,r1:0,sh:false,h:[],desc:''}));S.ph=0;S.done=[];S.cur=null})}
+function raffle(){if(spin||S.pause)return;const q=S.P.filter(p=>!S.done.includes(p.id));if(!q.length)return alert('Todos jugaron. Avanza de ronda.');const pick=q[Math.random()*q.length|0];let i=0,N=S.c.anim?22:1;spin=1;(function t(){const el=$('who');if(el)el.textContent=q[i%q.length].n;beep(300+i*20,.05);if(++i<N)setTimeout(t,50+i*i/2);else{spin=0;act(()=>{S.cur=pick.id});beep(880,.6)}})()}
+function next(d){const n=S.ph+d;if(n<0||!confirm(d>0?'¿Avanzar de fase?':'¿Regresar a la ronda anterior?'))return;act(()=>{S.ph=Math.min(n,S.c.rounds.length);S.done=[];S.cur=S.ban=S.card=null;S.P.forEach(p=>p.st=0);log(R()?'Comienza: '+RN[R()]:'¡Gran final!')});if(!R())boom(300)}
+function reto(){act(()=>{if(!S.cur){alert('Primero sortea participante');return false}if(!S.deck.length)S.deck=S.retos.split('\n').filter(x=>x.trim()).sort(()=>Math.random()-.5);S.card={t:S.deck.pop(),ok:false}})}
+function result(ok){if(ok){act(()=>{S.card.ok=true;P(S.cur).d++;log(P(S.cur).n+' cumplió su reto: puede intercambiar')});boom(150);beep(784,.6)}else act(()=>{log(P(S.cur).n+' omitió el reto');end()})}
+function power(k){if((S.used[k]||0)>=S.c.uses)return alert('Poder agotado');if(!confirm('¿Aplicar '+PW[k]+'?'))return;const ask=t=>+prompt(t);act(()=>{
+if(k=='shield'){const g=G(ask('Número de bolsa a proteger'));if(!g||!S.c.shield)return false;g.sh=true}
+if(k=='steal'&&swap(ask('Primera bolsa'),ask('Segunda bolsa'))===false){alert('Intercambio no permitido');return false}
+if(k=='fate'){const l=S.G.filter(g=>g.o&&!g.sh&&g.r<S.c.max).sort(()=>Math.random()-.5);if(l.length<2)return false;swap(l[0].n,l[1].n)}
+if(k=='star'){const p=S.P[ask('¿Quién hará el reto? Número de la lista')-1];if(!p)return false;S.cur=p.id;S.card=null}
+if(k=='cancel'){if(!S.last){alert('No hay robo que cancelar');return false}[S.G,S.P,S.cur,S.done,S.ban]=JSON.parse(S.last);S.last=null}
+if(k=='retry'){if(!S.card)return false;S.card.ok=false}
+S.used[k]=(S.used[k]||0)+1;log('Poder usado: '+PW[k]);beep(990,.5)})}
+// edición
+function set(k,v){act(()=>{S.c[k]=v})}
+function add(t){const l=(t||prompt('Nombres separados por coma')||'').split(/[,\n]/).map(x=>x.trim()).filter(x=>x);l.length&&act(()=>{l.forEach(n=>S.P.push({id:S.nid++,n,st:0,d:0}))})}
+function del(id){act(()=>{S.P=S.P.filter(p=>p.id!=id)})}
+function up(i){i&&act(()=>{[S.P[i-1],S.P[i]]=[S.P[i],S.P[i-1]]})}
+function photo(key,input){const f=input.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);F[key]=c.toDataURL('image/jpeg',.7);save();draw()};im.src=URL.createObjectURL(f)}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({S,F})],{type:'application/json'}));a.download='intercambio.json';a.click()}
+function imp(i){i.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.S.P||!d.S.c)throw 0;act(()=>{S=d.S;F=d.F||{}})}catch(e){alert('Archivo no válido')}})}
+function undo(){if(U.length){S=JSON.parse(U.pop());save();draw()}}
+function reset(){if(confirm('¿Reiniciar el evento? Se borra el progreso.')){act(()=>{const p=S.P,c=S.c;S=base();S.c=c;S.P=p.map(x=>({...x,st:0,d:0}));S.nid=p.reduce((m,x)=>Math.max(m,x.id),0)+1})}}
+function mode(){tv=!tv;try{tv?document.documentElement.requestFullscreen():document.exitFullscreen()}catch(e){}draw()}
+// vista
+const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,pic=k=>F[k]?`<img src="${F[k]}" alt="">`:'',file=k=>`<label class="adm">📷<input type="file" accept="image/*" hidden onchange="photo('${k}',this)"></label>`;
+function draw(){const c=S.c,r=R(),fin=S.ph>=c.rounds.length;document.body.className=tv?'tv':'';
+let h=`<div class="lights">● ● ● ● ● ● ● ●</div><h1>${E(c.name)}</h1><div>${E(c.date)} · ${S.P.length} participantes · ${S.G.filter(g=>g.o).length} bolsas asignadas · ${S.ph<0?+c.gifts:free().length} disponibles · ${c.min} min</div>
+<progress style="width:100%" max="${c.rounds.length}" value="${Math.max(0,S.ph)}"></progress>
+<div>${btn(tv?'Salir de TV':'📺 Modo TV','mode()')}<span class="adm">${btn('↶ Deshacer','undo()')}${btn('🎵 Villancico','music()')}${btn('Exportar','exp()')}<label>Importar <input type="file" accept=".json" onchange="imp(this)"></label>${btn('Reiniciar','reset()')}</span></div>`;
+if(S.ph<0){h+=tv?'<div class="p big">🎄 Ya casi comenzamos</div>':`<div class="p"><h2>Configuración</h2>${[['name','Evento','text'],['date','Fecha','date'],['min','Minutos','number'],['gifts','Bolsas','number'],['max1','Robos por bolsa (ronda 1)','number'],['max','Cambios por bolsa (total)','number'],['opps','Robos por persona (ronda 2)','number'],['uses','Usos por poder','number'],['rounds','Orden de rondas (1, 2, 3)','text']].map(([k,l,t])=>`<label>${l}<br><input type="${t}" min="0" value="${E(c[k])}" onchange="set('${k}',${t=='number'?'Math.max(0,+this.value)':k=='rounds'?"this.value.replace(/[^123]/g,'')||'123'":'this.value'})"></label>`).join('')}<br>${[['back','Permitir recuperar de inmediato'],['swap','Intercambios directos'],['shield','Regalos protegidos'],['snow','Nieve'],['sound','Sonidos'],['anim','Animaciones']].map(([k,l])=>`<label><input type="checkbox" ${c[k]?'checked':''} onchange="set('${k}',this.checked)">${l}</label>`).join('')}
+<h3>Retos (uno por línea)</h3><textarea onchange="act(()=>{S.retos=this.value;S.deck=[]})">${E(S.retos)}</textarea></div>
+<div class="p"><h2>Participantes</h2>${btn('+ Agregar o importar nombres','add()')}<div class="g">${S.P.map((p,i)=>`<div class="p c">${pic('p'+p.id)}<br>${i+1}<input style="width:100%" value="${E(p.n)}" onchange="act(()=>{P(${p.id}).n=this.value})">${file('p'+p.id)}${btn('↑',`up(${i})`)}${btn('✕',`del(${p.id})`)}</div>`).join('')}</div></div>${btn('🎁 Comenzar el intercambio','start()','r')}`}
+else{const p=P(S.cur);h+=`<div class="p"><h2>${fin?'🎄 Gran final: ¡Feliz Navidad, familia!':`Ronda ${S.ph+1}: ${RN[r]}`}</h2><div>${E(S.msg)}</div>`;
+if(!fin){h+=`<div class="big">${p?pic('p'+p.id)+' ':''}<span id="who">${S.pause?'⏸ Pausa':p?E(p.n):'¿Quién sigue?'}</span></div><div>Pendientes (${S.P.length-S.done.length}): ${S.P.filter(x=>!S.done.includes(x.id)).map(x=>E(x.n)).join(', ')||'nadie'}</div><div>Ya jugaron: ${S.done.map(i=>E(P(i)?.n||'')).join(', ')||'nadie'}</div>`;
+if(S.card)h+=`<div class="p big" style="font-size:2em">${E(S.card.t)}${S.card.ok?'<br>✔ Elige una bolsa para intercambiar':''}</div>`;
+h+=`<div class="adm">${p?btn('Conservar / terminar turno','act(end)')+btn('Saltar',"confirm('¿Saltar turno?')&&act(end)"):btn('🎲 Sortear','raffle()','r')}<select onchange="act(()=>{S.cur=+this.value;S.card=null})"><option>Elegir a mano</option>${S.P.filter(x=>!S.done.includes(x.id)).map(x=>`<option value="${x.id}">${E(x.n)}</option>`).join('')}</select>${r==3?btn('Revelar reto','reto()','r')+(S.card?btn('Completado','result(true)')+btn('Omitido','result(false)')+btn('Sustituir','reto()'):''):''}${btn(S.pause?'Reanudar':'Pausar','act(()=>{S.pause=!S.pause})')}</div>`}
+h+=`<div class="adm">${btn('‹ Ronda anterior','next(-1)')}${fin?'':btn('Siguiente fase ›','next(1)')}</div></div>`;
+if(!fin)h+=`<div class="p adm"><h3>Poderes</h3>${Object.entries(PW).map(([k,v])=>btn(`${v} (${Math.max(0,c.uses-(S.used[k]||0))})`,`power('${k}')`)).join('')}</div>`;
+h+=`<div class="g">${S.G.map(g=>`<div class="p c">${pic('g'+g.n)||'<div style="font-size:40px">🎁</div>'}<h3>Bolsa ${g.n}</h3><div>${g.o?E(P(g.o).n):'Disponible'}</div><div>${E(g.desc)}</div><small>${g.sh?'🛡 Protegida · ':''}${g.r>=c.max?'🔒 Límite':'Cambios: '+g.r}</small><div class="adm">${file('g'+g.n)}${btn('✎',`act(()=>{const t=prompt('Descripción');if(t===null)return false;G(${g.n}).desc=t})`)}${p&&!fin&&(r<3?(!g.o?r==1&&!own(p.id):can(g,p.id)):S.card?.ok&&own(p.id)&&g.o&&g.o!=p.id)?btn(g.o?'Robar':'Elegir',r<3?`take(${g.n})`:`act(()=>{if(swap(own(S.cur).n,${g.n})===false){alert('No permitido');return false}end()})`,'r'):''}</div></div>`).join('')}</div>`;
+if(fin){h+=`<div class="p"><h3>Premios</h3>${['Bolsa más creativa','Bolsa más abundante','Bolsa más inesperada','Participante más divertido'].map((t,i)=>`<div>🏆 ${t}: <b>${E(S.win[i]||'por decidir')}</b> <select class="adm" onchange="act(()=>{S.win[${i}]=this.value})"><option></option>${S.P.map(x=>`<option>${E(x.n)}</option>`).join('')}</select></div>`).join('')}<h3>Resultados</h3>${S.P.map(x=>`<div>${E(x.n)}: ${S.G.filter(g=>g.o==x.id).map(g=>'bolsa '+g.n).join(', ')||'sin bolsa'}</div>`).join('')}<p>Intercambios de dueño: ${S.G.reduce((s,g)=>s+g.r,0)}. Bolsa más disputada: ${[...S.G].sort((a,b)=>b.r-a.r)[0]?.n}. Bolsas sin dueño para premio extra: ${free().length}.</p></div>`}
+h+=`<div class="p"><h3>Historial</h3>${S.log.slice(0,tv?4:200).map(E).join('<br>')}</div>`}
+$('app').innerHTML=h}
+// efectos
+const cv=$('fx'),x=cv.getContext('2d');let pt=[];const flake=()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.3+Math.random(),s:1+Math.random()*2,c:Math.random()<.2?'#D8B66A':'#ffffff99'});
+for(let i=0;i<80;i++)pt.push(flake());let conf=[];
+function boom(n){if(S.c.anim)for(let i=0;i<n;i++)conf.push({x:innerWidth/2,y:innerHeight/3,a:(Math.random()-.5)*14,v:-Math.random()*11,c:['#D8B66A','#B52D32','#F8F4E9'][i%3]})}
+(function loop(){if(cv.width!=innerWidth||cv.height!=innerHeight){cv.width=innerWidth;cv.height=innerHeight}x.clearRect(0,0,cv.width,cv.height);if(S.c.snow)for(const f of pt){f.y=(f.y+f.v)%cv.height;x.fillStyle=f.c;x.fillRect(f.x,f.y,f.s,f.s)}conf=conf.filter(f=>f.y<cv.height);for(const f of conf){f.x+=f.a;f.y+=f.v;f.v+=.25;f.a*=.98;x.fillStyle=f.c;x.fillRect(f.x,f.y,7,10)}requestAnimationFrame(loop)})();
+draw();
+</script></body></html>
